@@ -37,10 +37,12 @@ const Dashboard: React.FC = () => {
       if (filters.dateRange.end) params.append('endDate', filters.dateRange.end);
 
       const response = await fetch(`http://localhost:5000/api/analytics/overview?${params}`);
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       const data = await response.json();
-      setDashboardData(data);
+      setDashboardData(data || null);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
+      setDashboardData(null);
     }
   };
 
@@ -51,20 +53,24 @@ const Dashboard: React.FC = () => {
       if (filters.status) params.append('status', filters.status);
 
       const response = await fetch(`http://localhost:5000/api/tasks?${params}`);
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       const data = await response.json();
-      setTasks(data);
+      setTasks(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Error fetching tasks:', error);
+      setTasks([]);
     }
   };
 
   const fetchProjects = async () => {
     try {
       const response = await fetch('http://localhost:5000/api/projects');
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       const data = await response.json();
-      setProjects(data);
+      setProjects(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Error fetching projects:', error);
+      setProjects([]);
     } finally {
       setLoading(false);
     }

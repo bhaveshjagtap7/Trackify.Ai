@@ -39,19 +39,24 @@ const GanttChart: React.FC<GanttChartProps> = ({ projectId }) => {
       if (projectId) params.append('projectId', projectId);
 
       const response = await fetch(`http://localhost:5000/api/tasks/gantt/${projectId || 'all'}?${params}`);
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       const result = await response.json();
       
       // Process data for Gantt chart
-      const processedData = result.map((task: any) => ({
-        ...task,
-        start: new Date(task.start),
-        end: new Date(task.end),
-        duration: differenceInDays(new Date(task.end), new Date(task.start))
-      }));
-
-      setData(processedData);
+      if (Array.isArray(result)) {
+        const processedData = result.map((task: any) => ({
+          ...task,
+          start: new Date(task.start),
+          end: new Date(task.end),
+          duration: differenceInDays(new Date(task.end), new Date(task.start)) || 0
+        }));
+        setData(processedData);
+      } else {
+        setData([]);
+      }
     } catch (error) {
       console.error('Error fetching Gantt data:', error);
+      setData([]);
     } finally {
       setLoading(false);
     }
